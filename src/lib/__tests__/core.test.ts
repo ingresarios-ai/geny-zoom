@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -17,6 +18,10 @@ import {
   signHostToken,
   verifyHostToken,
 } from "../host-auth";
+import {
+  createZoomValidationResponse,
+  verifyZoomWebhookSignature,
+} from "../zoom-webhook";
 
 describe("Zoom App Context AES-256-GCM", () => {
   const secret = "test-zoom-client-secret-32-chars!!";
@@ -149,5 +154,68 @@ describe("Host token signing & participant hashing", () => {
     const h2 = hashParticipantToken("abc");
     assert.equal(h1, h2);
     assert.equal(h1.length, 64);
+  });
+});
+
+describe("Zoom webhook validation & signature", () => {
+  const webhookSecret = "zoom-webhook-secret-token-xyz";
+
+  it("generates CRC encryptedToken for endpoint.url_validation", () => {
+    const res = createZoomValidationResponse("plain-abc-123", webhookSecret);
+    assert.equal(res.plainToken, "plain-abc-123");
+    assert.equal(res.encryptedToken.length, 64);
+  });
+
+  it("verifies valid webhook signature and rejects tampering, wrong secret, and expired timestamps", () => {
+    const nowMs = 1_700_000_000_000;
+    const timestamp = String(Math.floor(nowMs / 1000));
+    const rawBody = JSON.stringify({ event: "app_deauthorized", payload: { user_id: "u1" } });
+    const sig = `v0=${createHmac("sha256", webhookSecret)
+      .update(`v0:${timestamp}:${rawBody}`)
+      .digest("hex")}`;
+
+    assert.equal(
+      verifyZoomWebhookSignature({
+        rawBody,
+        timestamp,
+        signature: sig,
+        secretToken: webhookSecret,
+        nowMs,
+      }),
+      true
+    );
+
+    assert.equal(
+      verifyZoomWebhookSignature({
+        rawBody: `${rawBody} `,
+        timestamp,
+        signature: sig,
+        secretToken: webhookSecret,
+        nowMs,
+      }),
+      false
+    );
+
+    assert.equal(
+      verifyZoomWebhookSignature({
+        rawBody,
+        timestamp,
+        signature: sig,
+        secretToken: "wrong-secret",
+        nowMs,
+      }),
+      false
+    );
+
+    assert.equal(
+      verifyZoomWebhookSignature({
+        rawBody,
+        timestamp: String(Math.floor((nowMs - 10 * 60 * 1000) / 1000)),
+        signature: sig,
+        secretToken: webhookSecret,
+        nowMs,
+      }),
+      false
+    );
   });
 });

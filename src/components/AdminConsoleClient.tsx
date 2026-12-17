@@ -10,6 +10,7 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
+  Trash2,
 } from "lucide-react";
 import { PHASE_LABELS } from "@/lib/game-rules";
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -192,6 +193,60 @@ export function AdminConsoleClient({
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error creando escenario.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteSession(roomCode: string) {
+    if (
+      !window.confirm(
+        `¿Eliminar la sala ${roomCode} y todas sus respuestas? Esta acción no se puede deshacer.`
+      )
+    ) {
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    try {
+      const res = await fetch(
+        `/api/sessions/${encodeURIComponent(roomCode)}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "No se pudo eliminar la sala.");
+      setNotice(`Sala ${roomCode} eliminada.`);
+      await loadData();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Error eliminando sala."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleToggleScenario(sc: ScenarioRow) {
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/scenarios/${encodeURIComponent(sc.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: !sc.is_active }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Error actualizando escenario.");
+      setNotice(
+        `Escenario "${sc.title}" ${!sc.is_active ? "activado" : "desactivado"}.`
+      );
+      await loadData();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Error actualizando escenario."
+      );
     } finally {
       setBusy(false);
     }
@@ -473,6 +528,15 @@ export function AdminConsoleClient({
                       <Download className="w-3.5 h-3.5" />
                       CSV
                     </a>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleDeleteSession(s.room_code)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#ff6685]/40 bg-[#2a151d] px-3 py-1.5 text-xs font-semibold text-[#ff9bb0] hover:border-[#ff6685] disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Eliminar
+                    </button>
                   </div>
                 </article>
               ))}
@@ -582,6 +646,43 @@ export function AdminConsoleClient({
             </button>
           </div>
         </form>
+      </section>
+
+      {/* Scenario Library */}
+      <section className="geny-card p-5 space-y-4">
+        <h2 className="text-xl font-bold">Biblioteca de escenarios</h2>
+        <div className="space-y-2.5">
+          {scenarios.map((sc) => (
+            <div
+              key={sc.id}
+              className="rounded-xl border border-[#30453c] bg-[#0e171d] p-4 flex flex-wrap items-center justify-between gap-3"
+            >
+              <div className="space-y-1 max-w-2xl">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                      sc.is_active
+                        ? "bg-[#c5ff48]/15 text-[#c5ff48]"
+                        : "bg-[#30453c]/50 text-[#9aafa7]"
+                    }`}
+                  >
+                    {sc.is_active ? "Activo" : "Inactivo"}
+                  </span>
+                  <h3 className="font-bold">{sc.title}</h3>
+                </div>
+                <p className="text-xs text-[#9aafa7]">{sc.description}</p>
+              </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => handleToggleScenario(sc)}
+                className="min-h-10 rounded-lg border border-[#40574b] bg-[#172820] px-3.5 text-xs font-semibold hover:border-[#c5ff48] disabled:opacity-50"
+              >
+                {sc.is_active ? "Desactivar" : "Activar"}
+              </button>
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   );

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { handleApiError, jsonNoStore } from "@/lib/api-utils";
 import { hashParticipantToken } from "@/lib/host-auth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getSessionByCode } from "@/lib/session-service";
 import { broadcastSessionUpdate, getSupabaseAdmin } from "@/lib/supabase-admin";
 
@@ -18,6 +19,24 @@ export async function POST(
   context: { params: Promise<{ code: string }> }
 ) {
   try {
+    const ip = getClientIp(request);
+    const limit = checkRateLimit(`join:${ip}`, 25, 10 * 60 * 1000);
+    if (!limit.allowed) {
+      return new Response(
+        JSON.stringify({
+          error: `Demasiados registros seguidos. Espera ${limit.retryAfterSec} segundos.`,
+        }),
+        {
+          status: 429,
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "Retry-After": String(limit.retryAfterSec),
+          },
+        }
+      );
+    }
+
     const { code } = await context.params;
     const session = await getSessionByCode(code);
     if (!session) {
@@ -25,10 +44,23 @@ export async function POST(
     }
 
     const body = joinSchema.parse(await request.json());
+    const sb = getSupabaseAdmin();
+
+    const { count, error: countErr } = await sb
+      .from("geny_zoom_participants")
+      .select("id", { count: "exact", head: true })
+      .eq("session_id", session.id);
+
+    if (!countErr && typeof count === "number" && count >= 500) {
+      return jsonNoStore(
+        { error: "Esta sala alcanzó el límite máximo de 500 participantes." },
+        409
+      );
+    }
+
     const rawToken = randomBytes(24).toString("base64url");
     const tokenHash = hashParticipantToken(rawToken);
 
-    const sb = getSupabaseAdmin();
     const { data, error } = await sb
       .from("geny_zoom_participants")
       .insert({

@@ -6,6 +6,7 @@ import {
   signHostToken,
   verifyHostPin,
 } from "@/lib/host-auth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const authSchema = z.object({
   pin: z.string().min(1, "Ingresa el PIN de anfitrión."),
@@ -22,6 +23,24 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const limit = checkRateLimit(`host-auth:${ip}`, 10, 15 * 60 * 1000);
+    if (!limit.allowed) {
+      return new Response(
+        JSON.stringify({
+          error: `Demasiados intentos. Espera ${limit.retryAfterSec} segundos antes de reintentar.`,
+        }),
+        {
+          status: 429,
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "Retry-After": String(limit.retryAfterSec),
+          },
+        }
+      );
+    }
+
     if (!process.env.HOST_PIN?.trim()) {
       return jsonNoStore(
         { error: "HOST_PIN no está configurado en el servidor." },

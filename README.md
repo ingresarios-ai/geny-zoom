@@ -18,6 +18,7 @@ Copia `.env.example` a `.env.local` (en local) y configura las mismas variables 
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | Correo visible en `/privacy` y `/support` |
 | `ZOOM_CLIENT_ID` | Client ID de tu **General App** en Zoom Marketplace |
 | `ZOOM_CLIENT_SECRET` | Client Secret de tu **General App** (también descifra `X-Zoom-App-Context`) |
+| `ZOOM_WEBHOOK_SECRET_TOKEN` | Secret Token de **Features → Access** en Zoom Marketplace (valida el endpoint de desautorización) |
 
 > **Base de datos**: Las 4 tablas nuevas viven en `geny-lab-app` con prefijo `geny_zoom_` (`geny_zoom_scenarios`, `geny_zoom_sessions`, `geny_zoom_participants`, `geny_zoom_submissions`) y RLS habilitado sin políticas anónimas. No modifican ninguna tabla existente.
 
@@ -52,6 +53,7 @@ Copia `.env.example` a `.env.local` (en local) y configura las mismas variables 
    - **Privacy Policy URL**: `https://tu-dominio.com/privacy`
    - **Terms of Use URL**: `https://tu-dominio.com/terms`
    - **Support URL**: `https://tu-dominio.com/support`
+   - **Deauthorization Notification Endpoint URL**: `https://tu-dominio.com/api/zoom/deauthorize` (configurando `ZOOM_WEBHOOK_SECRET_TOKEN` en Vercel)
 7. **Instrucciones para el revisor de Zoom**:
    - Indica que el anfitrión abre la app desde *Apps* en una reunión o webinar, luego presiona **"Abrir a todos en Zoom"** (`sendAppInvitationToAllParticipants` / `startCollaborate`), y que un segundo participante en *Guest Mode* recibe la invitación, escribe un alias público y vota en tiempo real. También puedes incluir un `HOST_PIN` temporal de prueba si el revisor prueba fuera del contexto de anfitrión.
 

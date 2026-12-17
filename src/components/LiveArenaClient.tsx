@@ -527,6 +527,61 @@ export function LiveArenaClient({
     }
   }
 
+  async function handleExport(format: "csv" | "json") {
+    setActionError(null);
+    setActionMessage(null);
+    setBusy(true);
+    try {
+      const headers: Record<string, string> = {};
+      if (hostToken) {
+        headers["x-host-token"] = hostToken;
+      }
+      const res = await fetch(
+        `/api/sessions/${encodeURIComponent(roomCode)}/export?format=${format}`,
+        { cache: "no-store", headers }
+      );
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || "No se pudo exportar el reporte.");
+      }
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `geny-${roomCode.toLowerCase()}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+      setActionMessage(`Reporte ${format.toUpperCase()} generado.`);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Error exportando reporte."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function openExternalPath(path: string) {
+    const base = (
+      process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+      (typeof window !== "undefined" ? window.location.origin : "")
+    ).replace(/\/$/, "");
+    const url = `${base}${path}`;
+
+    if (mode === "zoom" && zoomSdkReady) {
+      try {
+        const mod = await import("@zoom/appssdk");
+        await mod.default.openUrl({ url });
+        return;
+      } catch {
+        // Fall back to window.open if openUrl is unavailable
+      }
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
   async function copyRoomLink() {
     const base = (
       process.env.NEXT_PUBLIC_APP_URL?.trim() ||
@@ -600,18 +655,21 @@ export function LiveArenaClient({
                 <Copy className="w-3.5 h-3.5" />
                 {copied ? "¡Copiado!" : "Copiar link"}
               </button>
-              <button
-                type="button"
-                onClick={() => setShowHostAuthBox((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  isHostSession
-                    ? "border-[#c5ff48] bg-[#c5ff48]/15 text-[#c5ff48]"
-                    : "border-[#40574b] bg-[#172820] text-[#edf5ef] hover:border-[#c5ff48]"
-                }`}
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                {isHostSession ? "Anfitrión activo" : "Anfitrión"}
-              </button>
+              {isHostSession ? (
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#c5ff48] bg-[#c5ff48]/15 px-3 py-1.5 text-xs font-semibold text-[#c5ff48]">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  Anfitrión activo
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowHostAuthBox((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#40574b] bg-[#172820] px-3 py-1.5 text-xs font-semibold text-[#edf5ef] hover:border-[#c5ff48] transition-colors"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  Anfitrión
+                </button>
+              )}
             </>
           )}
         </div>
@@ -712,20 +770,22 @@ export function LiveArenaClient({
           </div>
           {isHostSession && !isScreen && (
             <div className="flex flex-wrap gap-2">
-              <Link
-                href={`/screen/${roomCode}`}
-                target="_blank"
+              <button
+                type="button"
+                onClick={() => openExternalPath(`/screen/${roomCode}`)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#40574b] bg-[#172820] px-3 py-2 text-xs font-semibold hover:border-[#c5ff48]"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 Pantalla transmisión
-              </Link>
-              <Link
-                href="/admin"
+              </button>
+              <button
+                type="button"
+                onClick={() => openExternalPath("/admin")}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#40574b] bg-[#172820] px-3 py-2 text-xs font-semibold hover:border-[#c5ff48]"
               >
+                <ExternalLink className="w-3.5 h-3.5" />
                 Panel Admin
-              </Link>
+              </button>
             </div>
           )}
         </div>
@@ -905,21 +965,25 @@ export function LiveArenaClient({
                         Reiniciar rondas
                       </button>
 
-                      <a
-                        href={`/api/sessions/${encodeURIComponent(roomCode)}/export?format=csv`}
-                        className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-[#40574b] bg-[#14231e] px-3 text-xs font-semibold hover:border-[#c5ff48]"
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleExport("csv")}
+                        className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-[#40574b] bg-[#14231e] px-3 text-xs font-semibold hover:border-[#c5ff48] disabled:opacity-50"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Exportar CSV
-                      </a>
+                      </button>
 
-                      <a
-                        href={`/api/sessions/${encodeURIComponent(roomCode)}/export?format=json`}
-                        className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-[#40574b] bg-[#14231e] px-3 text-xs font-semibold hover:border-[#c5ff48]"
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleExport("json")}
+                        className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-[#40574b] bg-[#14231e] px-3 text-xs font-semibold hover:border-[#c5ff48] disabled:opacity-50"
                       >
                         <Download className="w-3.5 h-3.5" />
                         JSON
-                      </a>
+                      </button>
                     </div>
                   </section>
                 )}
