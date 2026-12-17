@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { PHASE_LABELS } from "@/lib/game-rules";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import type { ScenarioRow, SessionSummary } from "@/lib/types";
 
 interface AdminConsoleClientProps {
@@ -197,13 +198,12 @@ export function AdminConsoleClient({
   }
 
   async function copyParticipantUrl(roomCode: string) {
-    const url = `${window.location.origin}/room/${roomCode}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setNotice(`Enlace copiado: ${url}`);
-    } catch {
-      setNotice(`Comparte: ${url}`);
-    }
+    const base = (
+      process.env.NEXT_PUBLIC_APP_URL?.trim() || window.location.origin
+    ).replace(/\/$/, "");
+    const url = `${base}/room/${roomCode}`;
+    const ok = await copyTextToClipboard(url);
+    setNotice(ok ? `Enlace copiado: ${url}` : `Comparte este enlace: ${url}`);
   }
 
   function toggleScenarioSelection(id: string) {

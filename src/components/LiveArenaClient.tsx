@@ -17,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import { CandlestickChart } from "./CandlestickChart";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import { PHASE_LABELS, PHASE_TRANSITIONS } from "@/lib/game-rules";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import {
@@ -87,6 +88,8 @@ export function LiveArenaClient({
   const [invalidation, setInvalidation] = useState("");
   const [lesson, setLesson] = useState("");
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [manualCopyUrl, setManualCopyUrl] = useState<string | null>(null);
 
   const [zoomStatus, setZoomStatus] = useState<string>(
     initialZoomMeta?.inZoomContext
@@ -525,14 +528,21 @@ export function LiveArenaClient({
   }
 
   async function copyRoomLink() {
-    const origin =
-      typeof window !== "undefined" ? window.location.origin : "";
-    const url = `${origin}/room/${roomCode}`;
-    try {
-      await navigator.clipboard.writeText(url);
+    const base = (
+      process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+      (typeof window !== "undefined" ? window.location.origin : "")
+    ).replace(/\/$/, "");
+    const url = `${base}/room/${roomCode}`;
+    const ok = await copyTextToClipboard(url);
+    if (ok) {
+      setManualCopyUrl(null);
+      setCopied(true);
       setActionMessage(`Enlace copiado: ${url}`);
-    } catch {
-      setActionMessage(`Comparte este enlace: ${url}`);
+      window.setTimeout(() => setCopied(false), 2500);
+    } else {
+      setCopied(false);
+      setManualCopyUrl(url);
+      setActionMessage(`Copia este enlace manualmente: ${url}`);
     }
   }
 
@@ -581,10 +591,14 @@ export function LiveArenaClient({
               <button
                 type="button"
                 onClick={copyRoomLink}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#40574b] bg-[#172820] px-3 py-1.5 text-xs font-semibold hover:border-[#c5ff48] transition-colors"
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  copied
+                    ? "border-[#c5ff48] bg-[#c5ff48] text-[#10180a]"
+                    : "border-[#40574b] bg-[#172820] hover:border-[#c5ff48]"
+                }`}
               >
                 <Copy className="w-3.5 h-3.5" />
-                Copiar link
+                {copied ? "¡Copiado!" : "Copiar link"}
               </button>
               <button
                 type="button"
@@ -620,6 +634,35 @@ export function LiveArenaClient({
               Aviso OAuth: {initialZoomMeta.oauthError}
             </span>
           )}
+        </div>
+      )}
+
+      {manualCopyUrl && (
+        <div className="mt-3 geny-card p-3 space-y-2 border-[#c5ff48]/50">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="manual-room-url"
+              className="text-xs font-bold text-[#c5ff48]"
+            >
+              Copia y comparte este enlace con tus participantes:
+            </label>
+            <button
+              type="button"
+              onClick={() => setManualCopyUrl(null)}
+              className="text-xs text-[#9aafa7] hover:text-white"
+            >
+              Cerrar
+            </button>
+          </div>
+          <input
+            id="manual-room-url"
+            type="text"
+            readOnly
+            value={manualCopyUrl}
+            onFocus={(e) => e.currentTarget.select()}
+            onClick={(e) => e.currentTarget.select()}
+            className="w-full min-h-11 rounded-lg border border-[#3b5149] bg-[#0b1419] px-3 text-sm font-mono text-white"
+          />
         </div>
       )}
 
