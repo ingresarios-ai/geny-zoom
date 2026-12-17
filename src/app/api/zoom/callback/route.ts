@@ -22,7 +22,15 @@ export async function GET(request: Request) {
   const expectedState = cookieStore.get("geny_zoom_oauth_state")?.value;
   const codeVerifier = cookieStore.get("geny_zoom_pkce_verifier")?.value;
 
-  if (!code || !state || !expectedState || state !== expectedState) {
+  if (!code) {
+    return jsonNoStore(
+      { error: "Falta el código de autorización de Zoom." },
+      400
+    );
+  }
+
+  // When flow was initiated via /api/zoom/auth, enforce CSRF state + PKCE
+  if (expectedState && (!state || state !== expectedState)) {
     return jsonNoStore(
       { error: "Estado OAuth de Zoom inválido o expirado." },
       400
@@ -48,7 +56,7 @@ export async function GET(request: Request) {
     code,
     redirect_uri: redirectUri,
   });
-  if (codeVerifier) {
+  if (expectedState && codeVerifier) {
     tokenParams.set("code_verifier", codeVerifier);
   }
 
