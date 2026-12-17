@@ -1,69 +1,144 @@
-import Image from "next/image";
+import Link from "next/link";
+import { RoomJoinForm } from "@/components/RoomJoinForm";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="min-h-dvh flex flex-col max-w-6xl mx-auto w-full px-4 py-6 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#2b403c]">
+        <strong className="tracking-[0.18em] text-sm sm:text-base">
+          ◈ INGRESARIOS <span className="text-[#c5ff48]">/ GENY LIVE</span>
+        </strong>
+        <nav aria-label="Navegación principal" className="flex flex-wrap gap-2">
+          <Link
+            href="/play"
+            className="rounded-xl border border-[#40574b] bg-[#172820] px-4 py-2 text-sm font-bold hover:border-[#c5ff48]"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Entrenamiento individual
+          </Link>
+          <Link
+            href="/admin"
+            className="rounded-xl border border-[#40574b] bg-[#172820] px-4 py-2 text-sm font-bold hover:border-[#c5ff48]"
           >
-            Documentation
-          </a>
-        </div>
+            Consola Anfitrión
+          </Link>
+          <Link
+            href="/zoom"
+            className="rounded-xl bg-[#c5ff48] px-4 py-2 text-sm font-bold text-[#10180a]"
+          >
+            Vista Zoom
+          </Link>
+        </nav>
+      </header>
+
+      <main className="flex-1 py-8 space-y-6">
+        <section className="geny-card p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-8 items-center">
+          <div className="space-y-4">
+            <p className="text-xs font-extrabold tracking-[0.24em] text-[#c5ff48] uppercase">
+              TEMPORADA 01 / ZOOM + WEB EN VIVO
+            </p>
+            <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-[0.95]">
+              GENY <br />
+              <span className="text-[#c5ff48]">GAME NIGHT</span>
+            </h1>
+            <p className="text-base text-[#b9cbc1] max-w-xl leading-relaxed">
+              Piensa. Experimenta. Evoluciona. Entrena tu criterio bajo
+              incertidumbre en tiempo real durante sesiones de Zoom o desde
+              cualquier navegador, sin arriesgar capital real.
+            </p>
+            <div className="pt-2 max-w-md">
+              <RoomJoinForm />
+            </div>
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="w-44 h-44 sm:w-56 sm:h-56 rounded-full mx-auto grid place-items-center text-7xl text-[#eaffd1] shadow-[0_0_70px_rgba(170,255,57,0.2)]"
+            style={{
+              background:
+                "radial-gradient(circle at 35% 25%, #edffac, #8de52d 22%, #193f23 58%, #07120c 78%)",
+            }}
+          >
+            ◈
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <article className="geny-card p-6 flex flex-col justify-between gap-4">
+            <div>
+              <p className="text-xs font-extrabold tracking-[0.2em] text-[#c5ff48]">
+                01 / ARENA SOLO
+              </p>
+              <h2 className="text-xl font-bold mt-2">Tres desafíos PEDEM</h2>
+              <p className="text-sm text-[#a9bcb1] mt-1">
+                Decide, documenta tu hipótesis y descubre qué ocurre después a
+                tu propio ritmo.
+              </p>
+            </div>
+            <Link
+              href="/play"
+              className="inline-flex justify-center rounded-xl border border-[#40574b] bg-[#172820] px-4 py-2.5 text-sm font-bold hover:border-[#c5ff48]"
+            >
+              Entrenar ahora →
+            </Link>
+          </article>
+
+          <article className="geny-card p-6 flex flex-col justify-between gap-4">
+            <div>
+              <p className="text-xs font-extrabold tracking-[0.2em] text-[#c5ff48]">
+                02 / ZOOM APPS
+              </p>
+              <h2 className="text-xl font-bold mt-2">Sesiones en vivo</h2>
+              <p className="text-sm text-[#a9bcb1] mt-1">
+                Integrado con Zoom Meetings y Webinars en Guest Mode para que tus
+                clientes participen sin instalar nada.
+              </p>
+            </div>
+            <Link
+              href="/zoom"
+              className="inline-flex justify-center rounded-xl border border-[#40574b] bg-[#172820] px-4 py-2.5 text-sm font-bold hover:border-[#c5ff48]"
+            >
+              Abrir vista Zoom →
+            </Link>
+          </article>
+
+          <article className="geny-card p-6 flex flex-col justify-between gap-4">
+            <div>
+              <p className="text-xs font-extrabold tracking-[0.2em] text-[#c5ff48]">
+                03 / COMMAND CENTER
+              </p>
+              <h2 className="text-xl font-bold mt-2">Control y reportes</h2>
+              <p className="text-sm text-[#a9bcb1] mt-1">
+                Crea salas por cliente, controla fases en tiempo real y exporta
+                hipótesis y aprendizajes en CSV.
+              </p>
+            </div>
+            <Link
+              href="/admin"
+              className="inline-flex justify-center rounded-xl border border-[#40574b] bg-[#172820] px-4 py-2.5 text-sm font-bold hover:border-[#c5ff48]"
+            >
+              Ir al panel →
+            </Link>
+          </article>
+        </section>
       </main>
+
+      <footer className="pt-4 border-t border-[#253730] flex flex-wrap items-center justify-between gap-2 text-xs text-[#9aafa7]">
+        <span>
+          INGRESARIOS · Entrenamiento educativo con datos sintéticos. Sin
+          operaciones reales ni promesas de rentabilidad.
+        </span>
+        <nav aria-label="Legal y soporte" className="flex gap-4">
+          <Link href="/privacy" className="hover:text-[#c5ff48]">
+            Privacidad
+          </Link>
+          <Link href="/terms" className="hover:text-[#c5ff48]">
+            Términos
+          </Link>
+          <Link href="/support" className="hover:text-[#c5ff48]">
+            Soporte
+          </Link>
+        </nav>
+      </footer>
     </div>
   );
 }
