@@ -45,27 +45,58 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <h2 className="text-lg font-bold text-[#c5ff48]">
-          2. Uso y almacenamiento
+          2. Uso, retención y almacenamiento
         </h2>
         <p className="text-sm leading-relaxed text-[#d4e2da]">
           Los datos se utilizan exclusivamente para mostrar la dinámica en
           tiempo real, calcular los puntos de documentación (XP) y permitir al
           anfitrión exportar el resumen de la sesión. No vendemos datos a
-          terceros ni recopilamos información financiera o bancaria real.
+          terceros ni recopilamos información financiera o bancaria real. El
+          anfitrión puede eliminar una sala y todas sus respuestas en cualquier
+          momento desde el panel administrativo.
         </p>
         <h2 className="text-lg font-bold text-[#c5ff48]">
-          3. Eliminación y contacto
+          3. Derechos de los titulares de datos (Data Subject Rights)
         </h2>
         <p className="text-sm leading-relaxed text-[#d4e2da]">
-          Puedes solicitar la eliminación de los registros de una sesión
-          escribiendo a{" "}
+          De acuerdo con las leyes de protección de datos aplicables (incluyendo
+          GDPR, CCPA y LFPDPPP), cualquier usuario o participante tiene derecho
+          a:
+        </p>
+        <ul className="list-disc pl-5 text-sm space-y-1.5 text-[#d4e2da]">
+          <li>
+            <strong>Acceso y portabilidad:</strong> solicitar confirmación de
+            los datos asociados a su alias o sesión y recibir una copia en
+            formato CSV o JSON.
+          </li>
+          <li>
+            <strong>Rectificación:</strong> solicitar la corrección de datos o
+            alias inexactos.
+          </li>
+          <li>
+            <strong>Eliminación / Supresión:</strong> solicitar el borrado
+            definitivo de sus registros y respuestas de una sesión.
+          </li>
+          <li>
+            <strong>Oposición y limitación:</strong> restringir o retirar su
+            consentimiento en cualquier momento (incluyendo la desinstalación
+            desde Zoom App Marketplace).
+          </li>
+        </ul>
+        <h2 className="text-lg font-bold text-[#c5ff48]">
+          4. Cómo ejercer tus derechos y contacto
+        </h2>
+        <p className="text-sm leading-relaxed text-[#d4e2da]">
+          Para ejercer cualquiera de estos derechos o solicitar la eliminación
+          de registros, envía un correo a{" "}
           <a
             href={`mailto:${supportEmail}`}
             className="text-[#c5ff48] underline"
           >
             {supportEmail}
-          </a>
-          .
+          </a>{" "}
+          indicando el código de sala y tu alias. Responderemos en un plazo
+          máximo de 15 días hábiles (y siempre dentro de los 30 días naturales).
         </p>
       </article>
     </main>
